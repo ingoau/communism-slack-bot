@@ -1,56 +1,82 @@
 # ☭ communism-slack-bot
 
-A tiny Cloudflare Worker Slack bot that reacts with `:communist:` to any message
-containing a collective pronoun: **we, we're, we've, we'll, we'd, us, our, ours,
-ourselves, let's**, or the `:communist:` / `:comrade:` emoji itself (any capitalisation). *I*, *me* and *my* are left alone.
+This is the **comrade bot** in the [Hack Club Slack](https://hackclub.slack.com/)
+(bot user **@comrade2**). It's run by **inw / [ingoau](https://github.com/ingoau)**.
+Whenever someone talks like a collective, it adds a ☭ reaction to their message.
+
+It runs as a single Cloudflare Worker, `communism-slack-bot`, at
+<https://communism-slack-bot.ingowolf.workers.dev>, which receives the Slack
+app's Events API requests.
+
+## What triggers it
+
+The bot reacts to any message in a channel it has been invited to if the
+message contains:
+
+- **Collective pronouns** (any capitalisation; the word must stand on its own):
+  **we, we're, we've, we'll, we'd, us, our, ours, ourselves, ourself, let's / lets**.
+  Curly apostrophes count. *I*, *me* and *my* are left alone, as are words that
+  only contain them (*weather*, *use*, *hours*, *bus*).
+- **The `:communist:` emoji**, written as the exact shortcode in any capitalisation.
+- **The `:comrade:` emoji**, written as the exact shortcode in any capitalisation.
+  Lookalikes such as `:heart-communist:`, `:pepecommunist:` and `:comrades:` don't count.
+
+It also reacts to messages from other bots and to files posted with a caption.
+It ignores edits and system messages (joins, topic changes, …). Pronouns inside
+`<@mentions>`, links and other `:emoji:` codes don't count (so `:us:` won't
+trigger it).
+
+## Which emoji it reacts with
+
+- **Normally:** `:communist:` (set by `REACTION_EMOJI` in `wrangler.jsonc`).
+- **Channel topic override:** if a channel's **topic or description (purpose)**
+  contains `:comrade:`, the bot reacts with `:comrade:` in that channel instead.
+  The Worker looks this up with `conversations.info` and remembers the answer
+  for 60 seconds, so topic changes can take up to a minute to apply. If the
+  lookup fails (for example the scopes below are missing, or it's a DM), it
+  falls back to `:communist:`.
+
+Both `:communist:` and `:comrade:` are existing custom emoji in the Hack Club workspace.
+
+## Slack app configuration
+
+The app's settings are in [`slack-app-manifest.yaml`](slack-app-manifest.yaml).
+
+- **Bot token scopes:** `reactions:write`, `channels:history`, `groups:history`,
+  `im:history`, `mpim:history`, plus **`channels:read`** and **`groups:read`**
+  for the channel topic override (public and private channels). After adding
+  scopes, reinstall the app.
+- **Event subscriptions:** Request URL `https://communism-slack-bot.ingowolf.workers.dev/`,
+  bot events `message.channels`, `message.groups`, `message.im`, `message.mpim`.
+- **Add it to a channel:** `/invite @comrade2`.
 
 ## How it works
 
-Slack's Events API POSTs every message to the Worker. The Worker verifies the
-Slack signature, answers the one-time `url_verification` challenge, and for
-normal (non-edit) messages, including ones from bots, that match, calls `reactions.add` in the
-background via `ctx.waitUntil` so Slack gets its 200 within 3 seconds.
+- [`src/index.js`](src/index.js): the Worker. It verifies the Slack request
+  signature, answers Slack's `url_verification` challenge, filters message events,
+  works out which emoji to use, and calls `reactions.add` in the background
+  (`ctx.waitUntil`) so Slack gets its 200 response within 3 seconds.
+- [`src/match.js`](src/match.js): the trigger matcher.
+- [`test/match.test.js`](test/match.test.js): matcher tests.
 
-**Per-channel emoji:** if a channel's topic or description (purpose) contains
-`:comrade:`, the bot reacts with the custom `:comrade:` emoji instead of
-`:communist:`. It looks this up with `conversations.info` (cached in memory for
-60 seconds per Worker instance), which needs the **`channels:read`** (public
-channels) and **`groups:read`** (private channels) scopes. If the lookup fails —
-e.g. those scopes are missing, or it's a DM — it falls back to `:communist:`.
+Secrets are stored on the Worker, not in this repo:
 
-- `src/index.js` – Worker (signature check, event handling, reaction)
-- `src/match.js` – the pronoun matcher (ignores `<@mentions>`, links and `:emoji:` codes)
-- `test/match.test.js` – matcher tests (`npm test`)
+| Secret | From the Slack app |
+|---|---|
+| `SLACK_SIGNING_SECRET` | Basic Information → App Credentials → Signing Secret |
+| `SLACK_BOT_TOKEN` | OAuth & Permissions → Bot User OAuth Token (`xoxb-…`) |
 
-## Setup
-
-1. **Deploy the Worker**
-   ```sh
-   npm install
-   npx wrangler deploy
-   ```
-   Note the `https://communism-slack-bot.<subdomain>.workers.dev` URL.
-
-2. **Create the Slack app** at <https://api.slack.com/apps> → *Create New App* →
-   *From a manifest*, paste `slack-app-manifest.yaml` with the `request_url`
-   set to your Worker URL. Install it to the workspace.
-
-3. **Add the secrets** to the Worker:
-   ```sh
-   npx wrangler secret put SLACK_SIGNING_SECRET   # Basic Information → Signing Secret
-   npx wrangler secret put SLACK_BOT_TOKEN        # OAuth & Permissions → Bot User OAuth Token
-   ```
-   Then in the Slack app's *Event Subscriptions*, re-verify the Request URL.
-
-4. **Add a `:communist:` emoji.** It is not a built-in Slack emoji, so upload a
-   custom one with that name (or change `REACTION_EMOJI` in `wrangler.jsonc`).
-   For the per-channel variant, a custom `:comrade:` emoji must also exist.
-
-5. **Invite the bot** to channels: `/invite @comrade`.
-
-## Development
+## Maintaining it
 
 ```sh
-npm test          # matcher tests
-npx wrangler dev  # local Worker (put secrets in .dev.vars)
+npm install
+npm test                              # matcher tests
+npx wrangler dev                      # local Worker (secrets in .dev.vars)
+npx wrangler deploy                   # deploy (from the maintainer's Cloudflare account)
+npx wrangler secret put SLACK_BOT_TOKEN   # rotate a secret
 ```
+
+To run your own copy elsewhere: deploy the Worker to your own Cloudflare account,
+create a Slack app from the manifest with `request_url` pointing at your Worker,
+set the two secrets, and make sure `:communist:` (and optionally `:comrade:`)
+exist as custom emoji in your workspace.
