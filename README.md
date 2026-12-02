@@ -2,7 +2,7 @@
 
 A tiny Cloudflare Worker Slack bot that reacts with `:communist:` to any message
 containing a collective pronoun: **we, we're, we've, we'll, we'd, us, our, ours,
-ourselves, let's**. *I*, *me* and *my* are left alone.
+ourselves, let's**, or the `:communist:` emoji itself. *I*, *me* and *my* are left alone.
 
 ## How it works
 

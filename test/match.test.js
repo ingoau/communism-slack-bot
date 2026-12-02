@@ -15,6 +15,10 @@ test("matches collective pronouns", () => {
     "lets go",
     "Hello, we.",
     "(us)",
+    ":communist:",
+    "solidarity :communist: forever",
+    "lol:communist::fire:",
+    ":COMMUNIST:",
   ]) {
     assert.equal(isCollective(t), true, t);
   }
@@ -32,6 +36,10 @@ test("ignores individualist messages", () => {
     "bus stop",
     "<@U12US34> hi",
     "nice :us: flag",
+    ":heart-communist:",
+    ":pepecommunist:",
+    "I am a communist",
+    "<https://example.com/:communist:>",
     "",
     undefined,
   ]) {
