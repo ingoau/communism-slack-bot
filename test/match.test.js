@@ -19,6 +19,8 @@ test("matches collective pronouns", () => {
     "solidarity :communist: forever",
     "lol:communist::fire:",
     ":COMMUNIST:",
+    ":comrade:",
+    "hello :Comrade: friend",
   ]) {
     assert.equal(isCollective(t), true, t);
   }
@@ -38,6 +40,8 @@ test("ignores individualist messages", () => {
     "nice :us: flag",
     ":heart-communist:",
     ":pepecommunist:",
+    ":comrades:",
+    "hi comrade",
     "I am a communist",
     "<https://example.com/:communist:>",
     "",

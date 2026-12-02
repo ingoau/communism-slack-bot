@@ -2,10 +2,10 @@
 const COLLECTIVE =
   /(?<![\p{L}\p{N}_'’])(?:we|we['’](?:re|ve|ll|d)|weve|us|our|ours|ourselves|ourself|let['’]?s)(?![\p{L}\p{N}_'’])/iu;
 
-// The :communist: emoji itself (exact shortcode, so :heart-communist: doesn't count).
-const COMMUNIST_EMOJI = /:communist:/i;
+// The :communist: or :comrade: emoji itself (exact shortcode, so :heart-communist: doesn't count).
+const COMMUNIST_EMOJI = /:(?:communist|comrade):/i;
 
-/** Returns true if the text contains a collective pronoun (we/our/us/etc.) or the :communist: emoji. */
+/** Returns true if the text contains a collective pronoun (we/our/us/etc.) or the :communist:/:comrade: emoji. */
 export function isCollective(text) {
   if (typeof text !== "string" || text.length === 0) return false;
   // Strip Slack mentions/links so <@U123US> doesn't count.
