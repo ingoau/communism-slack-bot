@@ -8,7 +8,7 @@ ourselves, let's**. *I*, *me* and *my* are left alone.
 
 Slack's Events API POSTs every message to the Worker. The Worker verifies the
 Slack signature, answers the one-time `url_verification` challenge, and for
-normal (non-bot, non-edit) messages that match, calls `reactions.add` in the
+normal (non-edit) messages, including ones from bots, that match, calls `reactions.add` in the
 background via `ctx.waitUntil` so Slack gets its 200 within 3 seconds.
 
 - `src/index.js` – Worker (signature check, event handling, reaction)

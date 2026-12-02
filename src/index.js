@@ -70,8 +70,7 @@ export default {
       const event = payload.event || {};
       const isPlainMessage =
         event.type === "message" &&
-        (!event.subtype || event.subtype === "thread_broadcast" || event.subtype === "file_share") &&
-        !event.bot_id;
+        (!event.subtype || ["thread_broadcast", "file_share", "bot_message"].includes(event.subtype));
 
       if (isPlainMessage && event.channel && event.ts && isCollective(event.text)) {
         // Ack Slack immediately (it wants a response within 3s); react in the background.
