@@ -1,0 +1,14 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "communism-slack-bot",
+  "main": "src/index.js",
+  "compatibility_date": "2026-11-01",
+  "observability": { "enabled": true },
+  "vars": {
+    // Name of the (custom) emoji to react with, without colons.
+    "REACTION_EMOJI": "communist"
+  }
+  // Secrets (set with `npx wrangler secret put <NAME>`):
+  //   SLACK_SIGNING_SECRET  – Slack app "Signing Secret"
+  //   SLACK_BOT_TOKEN       – Bot User OAuth Token (xoxb-…)
+}
