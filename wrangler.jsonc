@@ -4,10 +4,16 @@
   "main": "src/index.js",
   "compatibility_date": "2026-11-01",
   "observability": { "enabled": true },
+  // Keep vars that aren't in this file (ALLOWED_CHANNELS, set by `npm run deploy`)
+  // instead of deleting them on every deploy.
+  "keep_vars": true,
   "vars": {
     // Name of the (custom) emoji to react with, without colons.
     "REACTION_EMOJI": "communist"
   }
+  // ALLOWED_CHANNELS – whitelist of Slack channel IDs (comma-separated, "*" = all).
+  //   Not stored here: `npm run deploy` sets it from the bot's current channels
+  //   plus any extra IDs in the ALLOWED_CHANNELS environment variable.
   // Secrets (set with `npx wrangler secret put <NAME>`):
   //   SLACK_SIGNING_SECRET  – Slack app "Signing Secret"
   //   SLACK_BOT_TOKEN       – Bot User OAuth Token (xoxb-…)

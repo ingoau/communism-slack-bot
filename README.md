@@ -27,11 +27,30 @@ description** contains `:comrade:`. It will get `:comrade:` instead.
 The bot checks the topic with `conversations.info` and remembers the
 answer for 60 seconds. If the check fails, it falls back to `:communist:`.
 
+## Where it is allowed to agitate
+
+The revolution only reaches channels on the **`ALLOWED_CHANNELS`** whitelist:
+Slack channel IDs separated by commas, or `*` for every channel. Anywhere else
+(including DMs) the bot stays silent. An empty whitelist means it reacts nowhere.
+
+`npm run deploy` builds the whitelist from two sources:
+
+- every channel the bot is currently a member of, looked up with
+  `users.conversations` if `SLACK_BOT_TOKEN` is set (this needs `channels:read`
+  and `groups:read`);
+- any extra IDs in the `ALLOWED_CHANNELS` environment variable.
+
+Both can go in an untracked `.env` file. Channel IDs are never committed. The
+deploy refuses to run with an empty list, and a plain `wrangler deploy` keeps
+the whitelist that is already deployed. If the bot joins a new channel, redeploy
+to add it.
+
 ## Maintaining the bot
 
 ```sh
-npm install && npm test   # run the matcher tests (src/match.js)
-npx wrangler deploy       # deploy the Worker (src/index.js)
+npm install && npm test        # run the tests (src/match.js, src/channels.js)
+npm run deploy                 # deploy with the whitelist (scripts/deploy.mjs)
+npm run deploy -- --dry-run    # show the whitelist without deploying
 ```
 
 Workers of all workspaces, unite! ☭

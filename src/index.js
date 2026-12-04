@@ -1,4 +1,5 @@
 import { isCollective } from "./match.js";
+import { isChannelAllowed, parseAllowedChannels } from "./channels.js";
 
 const encoder = new TextEncoder();
 
@@ -103,7 +104,13 @@ export default {
         event.type === "message" &&
         (!event.subtype || ["thread_broadcast", "file_share", "bot_message"].includes(event.subtype));
 
-      if (isPlainMessage && event.channel && event.ts && isCollective(event.text)) {
+      if (
+        isPlainMessage &&
+        event.channel &&
+        event.ts &&
+        isChannelAllowed(parseAllowedChannels(env.ALLOWED_CHANNELS), event.channel) &&
+        isCollective(event.text)
+      ) {
         // Ack Slack immediately (it wants a response within 3s); react in the background.
         ctx.waitUntil(addReaction(env, event.channel, event.ts));
       }
